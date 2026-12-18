@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../engine/baked_mesh.dart';
 import '../engine/renderer.dart';
 
 enum Spot { none, computer, bed }
@@ -38,10 +39,18 @@ class Game extends ChangeNotifier {
   final day = ValueNotifier<int>(1);
   final spot = ValueNotifier<Spot>(Spot.none);
 
+  /// Pişirilmiş oda (assets/room_mesh.bin). Yüklenene kadar basit oda çizilir.
+  BakedMesh? baked;
+
+  // tools/build_room.py'deki yerleşimle aynı.
   static const _obstacles = [
-    _Box(2.0, 0.0, 4.0, 0.8), // masa
-    _Box(4.0, 3.0, 6.0, 5.0), // yatak
-    _Box(0.3, 0.3, 0.7, 0.7), // saksı
+    _Box(2.0, 0.0, 4.0, 1.0), // masa
+    _Box(5.05, 3.0, 6.0, 5.0), // yatak
+    _Box(0.0, 2.1, 0.9, 3.9), // kanepe
+    _Box(0.1, 4.0, 0.7, 4.6), // sehpa
+    _Box(2.7, 4.5, 3.7, 5.0), // raf
+    _Box(0.55, 0.45, 1.45, 1.35), // koltuk
+    _Box(5.3, 0.2, 5.8, 0.7), // kutular
   ];
 
   void look(double dx, double dy) {
@@ -60,10 +69,10 @@ class Game extends ChangeNotifier {
     cam.z += (-c * fwd + s * side) * speed * dt;
     _collide();
 
-    final dCx = cam.x - 3.0, dCz = cam.z - 0.8;
+    final dCx = cam.x - 3.0, dCz = cam.z - 1.2;
     if (dCx * dCx + dCz * dCz < 1.3 * 1.3) {
       spot.value = Spot.computer;
-    } else if (cam.x > 3.4 && cam.z > 2.4) {
+    } else if (cam.x > 4.4 && cam.z > 2.6) {
       spot.value = Spot.bed;
     } else {
       spot.value = Spot.none;

@@ -5,7 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'bench.dart';
-import 'engine/room_view.dart';
+import 'engine/baked_mesh.dart';
 import 'game/computer_screen.dart';
 import 'game/game.dart';
 
@@ -51,6 +51,8 @@ class _GameScreenState extends State<GameScreen>
   void initState() {
     super.initState();
     _ticker.start();
+    // Oda yüklenemezse basit odayla devam edilir, oyun çökmez.
+    _loadRoom();
     if (bench) {
       // Her 12 sn'de bilgisayarı 4 sn aç: menü + 3D geçişini de ölçer.
       _benchTimer = Timer.periodic(const Duration(seconds: 12), (_) {
@@ -59,6 +61,14 @@ class _GameScreenState extends State<GameScreen>
           if (mounted) _setComputer(false);
         });
       });
+    }
+  }
+
+  Future<void> _loadRoom() async {
+    try {
+      _game.baked = await BakedMesh.load();
+    } catch (e) {
+      debugPrint('Pişirilmiş oda yüklenemedi: $e');
     }
   }
 
@@ -118,10 +128,7 @@ class _GameScreenState extends State<GameScreen>
       body: Stack(children: [
         Positioned.fill(
           child: RepaintBoundary(
-            child: RoomView(
-              game: _game,
-              fallback: CustomPaint(painter: _RoomPainter(_game)),
-            ),
+            child: CustomPaint(painter: _RoomPainter(_game)),
           ),
         ),
         // Sol yarı: yürüme, sağ yarı: bakma.
@@ -202,8 +209,14 @@ class _RoomPainter extends CustomPainter {
   final Game game;
 
   @override
-  void paint(Canvas canvas, Size size) =>
+  void paint(Canvas canvas, Size size) {
+    final baked = game.baked;
+    if (baked != null) {
+      baked.render(canvas, size, game.cam);
+    } else {
       game.renderer.render(canvas, size, game.cam, game.scene);
+    }
+  }
 
   @override
   bool shouldRepaint(_RoomPainter old) => false;

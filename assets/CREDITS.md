@@ -5,4 +5,5 @@ ve ortam ışığı için kullanılan HDRI (lythwood_room) Poly Haven'dan alınd
 https://polyhaven.com — lisans CC0 (ticari kullanım serbest, isim vermek gerekmez).
 
 Oda `tools/build_room.py` ile Blender'da kurulup `assets/room.glb` olarak çıkarılır.
-Ortam ışığı katsayıları `tools/ibl_sh.py` ile HDRI'dan hesaplanır (`assets/ibl_sh.json`).
+`tools/bake_room.py` ışığı ve gölgeleri Cycles ile `assets/room_bake.png` dokusuna
+pişirir ve oyunun çizdiği hafif mesh'i `assets/room_mesh.bin` olarak yazar.
