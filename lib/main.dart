@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'bench.dart';
+import 'engine/room_view.dart';
 import 'game/computer_screen.dart';
 import 'game/game.dart';
 
@@ -117,7 +118,10 @@ class _GameScreenState extends State<GameScreen>
       body: Stack(children: [
         Positioned.fill(
           child: RepaintBoundary(
-            child: CustomPaint(painter: _RoomPainter(_game)),
+            child: RoomView(
+              game: _game,
+              fallback: CustomPaint(painter: _RoomPainter(_game)),
+            ),
           ),
         ),
         // Sol yarı: yürüme, sağ yarı: bakma.
